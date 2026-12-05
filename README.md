@@ -178,7 +178,7 @@ task-manager/
 │   │   └── utility/
 │
 ├── Backend/                  # Backend
-│   ├── datbase/
+│   ├── database/
 │   ├── middleware/
 │   ├── model/
 │   ├── routes/
