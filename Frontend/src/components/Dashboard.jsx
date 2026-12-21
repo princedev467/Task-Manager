@@ -116,6 +116,11 @@ const Dashboard = () => {
 
   const highPriorityPending = tasks.filter((t) => !t.completed && t.priority === 'high').length;
 
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const isOverdue = (t) => !t.completed && t.dueDate && new Date(t.dueDate).setHours(0, 0, 0, 0) < startOfToday.getTime();
+  const overdueCount = tasks.filter(isOverdue).length;
+
 
   const filteredTasks = tasks
     .filter((task) => {
@@ -134,6 +139,9 @@ const Dashboard = () => {
       return true;
     })
     .sort((a, b) => {
+      // Overdue pending tasks always surface first, whatever the sort
+      const overdueDiff = (isOverdue(b) ? 1 : 0) - (isOverdue(a) ? 1 : 0);
+      if (overdueDiff !== 0) return overdueDiff;
       if (sortBy === 'newest') {
         return new Date(b.createdAt) - new Date(a.createdAt);
       }
@@ -212,6 +220,18 @@ const Dashboard = () => {
               <span className="stat-label">Pending</span>
             </div>
           </div>
+
+          {overdueCount > 0 && (
+            <div className="stat-card urgent-card animated-pulse">
+              <div className="stat-icon-wrapper urgent-icon">
+                <ShieldAlert size={18} />
+              </div>
+              <div className="stat-info">
+                <span className="stat-value">{overdueCount}</span>
+                <span className="stat-label">Overdue</span>
+              </div>
+            </div>
+          )}
 
           {highPriorityPending > 0 && (
             <div className="stat-card urgent-card animated-pulse">

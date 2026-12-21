@@ -6,6 +6,31 @@ const { protect } = require('../middleware/auth');
 
 router.use(protect);
 
+const PRIORITIES = ['low', 'medium', 'high'];
+
+// Validate/normalise priority + dueDate; returns { error } or { values }
+const validateTaskFields = ({ priority, dueDate }) => {
+  const values = {};
+  if (priority !== undefined) {
+    if (!PRIORITIES.includes(priority)) {
+      return { error: 'Priority must be low, medium or high' };
+    }
+    values.priority = priority;
+  }
+  if (dueDate !== undefined) {
+    if (dueDate === null || dueDate === '') {
+      values.dueDate = null;
+    } else {
+      const parsed = new Date(dueDate);
+      if (Number.isNaN(parsed.getTime())) {
+        return { error: 'Due date is not a valid date' };
+      }
+      values.dueDate = parsed;
+    }
+  }
+  return { values };
+};
+
 
 router.get('/', async (req, res) => {
   try {
@@ -21,11 +46,15 @@ router.post('/', async (req, res) => {
   try {
     const { title, description, priority, dueDate } = req.body;
 
+    const { error, values } = validateTaskFields({ priority, dueDate });
+    if (error) {
+      return res.status(400).json({ success: false, message: error });
+    }
+
     const task = await Task.create({
       title,
       description,
-      priority,
-      dueDate,
+      ...values,
       user: req.user.id,
     });
 
@@ -49,7 +78,18 @@ router.put('/:id', async (req, res) => {
     }
 
     
-    task = await Task.findByIdAndUpdate(req.params.id, req.body, {
+    // Only allow known fields to change (never the task owner)
+    const { title, description, completed, priority, dueDate } = req.body;
+    const { error, values } = validateTaskFields({ priority, dueDate });
+    if (error) {
+      return res.status(400).json({ success: false, message: error });
+    }
+    const updates = { ...values };
+    if (title !== undefined) updates.title = title;
+    if (description !== undefined) updates.description = description;
+    if (completed !== undefined) updates.completed = completed;
+
+    task = await Task.findByIdAndUpdate(req.params.id, updates, {
       new: true,
       runValidators: true,
     });
