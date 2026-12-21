@@ -2,7 +2,9 @@ import React from 'react';
 import { Calendar, Edit3, Trash2, CheckCircle2, Circle, AlertTriangle } from 'lucide-react';
 
 const TaskCard = ({ task, onToggleComplete, onEdit, onDelete }) => {
-  const { _id, title, description, completed, priority, dueDate } = task;
+  const { _id, title, description, completed, dueDate } = task;
+  // Older tasks may not have a priority stored yet
+  const priority = task.priority || 'medium';
 
   const formatDate = (dateString) => {
     if (!dateString) return null;
@@ -14,17 +16,30 @@ const TaskCard = ({ task, onToggleComplete, onEdit, onDelete }) => {
     });
   };
 
-  const isOverdue = () => {
-    if (!dueDate || completed) return false;
+  // Whole days between today and the due date (negative = past)
+  const daysUntilDue = () => {
+    if (!dueDate) return null;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const taskDate = new Date(dueDate);
     taskDate.setHours(0, 0, 0, 0);
-    return taskDate < today;
+    return Math.round((taskDate - today) / 86400000);
   };
 
+  const days = daysUntilDue();
+  const overdue = !completed && days !== null && days < 0;
+  const dueToday = !completed && days === 0;
+
+  const dueLabel = () => {
+    if (overdue) return days === -1 ? 'Overdue by 1 day' : `Overdue by ${-days} days`;
+    if (dueToday) return 'Due today';
+    if (!completed && days === 1) return 'Due tomorrow';
+    return null;
+  };
+  const label = dueLabel();
+
   return (
-    <div className={`task-card glass-panel ${completed ? 'task-completed' : ''} priority-${priority}`}>
+    <div className={`task-card glass-panel ${completed ? 'task-completed' : ''} ${overdue ? 'task-overdue' : ''} priority-${priority}`}>
       <div className="task-card-body">
         <button
           onClick={() => onToggleComplete(_id, !completed)}
@@ -48,14 +63,14 @@ const TaskCard = ({ task, onToggleComplete, onEdit, onDelete }) => {
             </span>
 
             {dueDate && (
-              <span className={`date-badge ${isOverdue() ? 'overdue' : ''}`}>
-                {isOverdue() ? (
+              <span className={`date-badge ${overdue ? 'overdue' : ''} ${dueToday ? 'due-today' : ''}`}>
+                {overdue || dueToday ? (
                   <AlertTriangle size={14} className="meta-icon animated-pulse" />
                 ) : (
                   <Calendar size={14} className="meta-icon" />
                 )}
                 <span>{formatDate(dueDate)}</span>
-                {isOverdue() && <span className="overdue-text">Overdue</span>}
+                {label && <span className={overdue ? 'overdue-text' : 'due-today-text'}>{label}</span>}
               </span>
             )}
           </div>

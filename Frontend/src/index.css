@@ -1228,6 +1228,23 @@ body {
   margin-left: 0.2rem;
 }
 
+.date-badge.due-today {
+  color: var(--pending);
+  background: var(--pending-light);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.due-today-text {
+  font-weight: 600;
+  margin-left: 0.2rem;
+}
+
+/* Whole-card highlight so overdue tasks stand out in the list */
+.task-card.task-overdue {
+  border-color: rgba(239, 68, 68, 0.55);
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35), var(--shadow-md, 0 4px 16px rgba(0, 0, 0, 0.12));
+}
+
 .task-actions {
   display: flex;
   justify-content: flex-end;

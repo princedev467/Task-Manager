@@ -54,8 +54,8 @@ Built with a strong focus on:
 
 ### 📋 Task Management
 - Create, Edit & Delete Tasks
-- Assign Priority Levels (Low / Medium / High)
-- Set Due Dates & Reminders
+- Assign Priority Levels (Low / Medium / High) with colour-coded badges
+- Set Due Dates — overdue tasks are highlighted in red with an "Overdue by N days" label, tasks due today/tomorrow are flagged, overdue tasks surface first, and the dashboard shows an overdue count
 - Drag & Drop Task Ordering
 
 ### 📊 Dashboard & Analytics
@@ -148,7 +148,7 @@ VITE_API_BASE_URL=your_backend_url
 
 # Backend (.env)
 PORT=5000
-MONGO_URI=Your_mongodb_connection_string
+MONGODB_URL=Your_mongodb_connection_string
 JWT_SECRET=Your_jwt_secret_key
 CLIENT_URL=Your_client_url
 ```
